@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>NoriWatch: play your NAS video library on Apple TV</title>
+	<meta name="description" content="NoriWatch plays videos straight from the SMB shares on your own network. No media server, no accounts, no tracking. For Apple TV.">
+
+	<meta property="og:title" content="NoriWatch">
+	<meta property="og:description" content="Play your NAS video library on Apple TV. No media server, no accounts, no tracking.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://twinatomshq.com/noriwatch/">
+	<meta property="og:image" content="https://twinatomshq.com/noriwatch/img/social.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+
+	<link rel="icon" href="/favicon.ico" type="image/png" />
+	<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/css/reset.css">
+	<style>
+		:root {
+			--mint: #7FD9A8;
+			--lime: #C8E85A;
+			--teal: #35A8A0;
+			--text: #FFFFFF;
+			--muted: rgba(255, 255, 255, 0.68);
+			--frame: rgba(140, 225, 170, 0.38);
+		}
+
+		html {
+			font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+			font-size: 16px;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		body {
+			color: var(--text);
+			background: #06232F;
+			line-height: 1.65;
+			font-weight: 300;
+		}
+
+		body::before {
+			content: "";
+			position: fixed;
+			inset: 0;
+			z-index: -1;
+			pointer-events: none;
+			background:
+				radial-gradient(1100px 620px at 12% -5%, rgba(46, 130, 122, 0.34), transparent 62%),
+				radial-gradient(900px 700px at 88% 38%, rgba(24, 88, 100, 0.30), transparent 60%),
+				radial-gradient(700px 500px at 30% 96%, rgba(80, 170, 120, 0.16), transparent 62%);
+		}
+
+		.wrap {
+			max-width: 1060px;
+			margin: 0 auto;
+			padding: 0 24px;
+		}
+
+		a { color: inherit; }
+
+		/* ---- top bar ---- */
+
+		.topbar {
+			padding: 1.75rem 0 0;
+		}
+
+		.topbar a {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+			font-size: 0.82rem;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: var(--muted);
+			text-decoration: none;
+		}
+
+		.topbar a:hover { color: var(--text); }
+
+		.topbar img {
+			height: 30px;
+			width: auto;
+			opacity: 0.75;
+			transition: opacity 0.15s ease;
+		}
+
+		.topbar a:hover img { opacity: 1; }
+
+		/* ---- hero ---- */
+
+		.hero {
+			padding: 3.5rem 0 1rem;
+			text-align: center;
+		}
+
+		.hero .icon {
+			width: 112px;
+			height: 112px;
+			border-radius: 24px;
+			margin: 0 auto 1.5rem;
+			display: block;
+			box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+		}
+
+		.wordmark {
+			font-size: clamp(2.4rem, 7vw, 3.6rem);
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			line-height: 1.1;
+			background: linear-gradient(100deg, var(--lime) 8%, #6FD07E 52%, var(--teal) 96%);
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			margin-bottom: 0.75rem;
+		}
+
+		.hero .lede {
+			font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+			font-weight: 300;
+			max-width: 30ch;
+			margin: 0 auto 1.25rem;
+			line-height: 1.4;
+		}
+
+		.hero .sub {
+			color: var(--muted);
+			max-width: 56ch;
+			margin: 0 auto 1.75rem;
+		}
+
+		.platforms {
+			display: inline-flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 0.5rem;
+		}
+
+		.pill {
+			border: 1px solid rgba(255, 255, 255, 0.22);
+			border-radius: 999px;
+			padding: 0.35rem 0.95rem;
+			font-size: 0.85rem;
+			color: var(--muted);
+		}
+
+		/* ---- showcase rows ---- */
+
+		.showcase {
+			display: grid;
+			grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+			gap: clamp(1.5rem, 4vw, 3.5rem);
+			align-items: center;
+			padding: clamp(3rem, 7vw, 5rem) 0;
+		}
+
+		.showcase + .showcase {
+			border-top: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		.showcase.flip .copy { order: 2; }
+
+		.eyebrow {
+			color: var(--mint);
+			text-transform: uppercase;
+			letter-spacing: 0.13em;
+			font-size: 0.78rem;
+			font-weight: 500;
+			margin-bottom: 0.85rem;
+		}
+
+		.showcase h2 {
+			font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+			font-weight: 700;
+			line-height: 1.15;
+			letter-spacing: -0.015em;
+			margin-bottom: 1rem;
+		}
+
+		.showcase p {
+			color: var(--muted);
+		}
+
+		.shot {
+			display: block;
+			width: 100%;
+			height: auto;
+			border-radius: 14px;
+			border: 1px solid var(--frame);
+			box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+		}
+
+		/* ---- feature grid ---- */
+
+		.features {
+			padding: clamp(3rem, 7vw, 4.5rem) 0;
+			border-top: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		.features h2,
+		.support h2 {
+			font-size: clamp(1.5rem, 3vw, 2rem);
+			font-weight: 700;
+			letter-spacing: -0.015em;
+			margin-bottom: 2rem;
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+			gap: 1.75rem 2.5rem;
+		}
+
+		.grid h3 {
+			font-size: 1.02rem;
+			font-weight: 500;
+			margin-bottom: 0.35rem;
+		}
+
+		.grid p {
+			color: var(--muted);
+			font-size: 0.95rem;
+		}
+
+		/* ---- support ---- */
+
+		.support {
+			padding: clamp(3rem, 7vw, 4.5rem) 0;
+			border-top: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		.support p {
+			color: var(--muted);
+			max-width: 62ch;
+			margin-bottom: 1.5rem;
+		}
+
+		.btn {
+			display: inline-block;
+			border: 1px solid var(--frame);
+			border-radius: 999px;
+			padding: 0.7rem 1.6rem;
+			text-decoration: none;
+			color: var(--text);
+			font-weight: 400;
+			transition: background-color 0.15s ease, border-color 0.15s ease;
+		}
+
+		.btn:hover {
+			background: rgba(127, 217, 168, 0.12);
+			border-color: var(--mint);
+		}
+
+		/* ---- footer ---- */
+
+		footer {
+			border-top: 1px solid rgba(255, 255, 255, 0.08);
+			padding: 2.5rem 0 3.5rem;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem 1.75rem;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 0.9rem;
+			color: var(--muted);
+		}
+
+		footer a { text-decoration: none; }
+		footer a:hover { color: var(--text); }
+
+		.footer-nav {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem 1.5rem;
+		}
+
+		@media (max-width: 760px) {
+			.showcase {
+				grid-template-columns: 1fr;
+			}
+
+			.showcase.flip .copy { order: 0; }
+		}
+	</style>
+</head>
+<body>
+	<div class="wrap">
+
+		<div class="topbar">
+			<a href="/"><img src="/logo.png" alt="Twin Atoms"></a>
+		</div>
+
+		<header class="hero">
+			<img class="icon" src="img/icon.png" alt="NoriWatch app icon">
+			<h1 class="wordmark">NoriWatch</h1>
+			<p class="lede">Your own video library, straight from your NAS.</p>
+			<p class="sub">NoriWatch connects to the SMB shares already on your network and
+			plays what's there. No media server to install, no library to import, no account
+			to create.</p>
+			<div class="platforms">
+				<span class="pill">Apple TV</span>
+			</div>
+		</header>
+
+		<section class="showcase">
+			<div class="copy">
+				<p class="eyebrow">Everything in its place</p>
+				<h2>Your library, ready to watch.</h2>
+				<p>Browse your shares by folder just as they're organized on disk, search across
+				every video at once, and sort a folder however you like. Nothing is renamed,
+				moved, or reorganized. NoriWatch reads your library, it doesn't take it over.</p>
+			</div>
+			<img class="shot" src="img/tvos-library.jpg" width="1920" height="1080"
+				alt="NoriWatch library on Apple TV, showing a search field and Movies and Series folders">
+		</section>
+
+		<section class="showcase flip">
+			<div class="copy">
+				<p class="eyebrow">Keep the story going</p>
+				<h2>Continue watching from the sofa.</h2>
+				<p>Every video remembers where you stopped, so the home screen opens on whatever
+				you were in the middle of. Progress, favorites, and your subtitle and audio
+				choices ride along on your own iCloud account.</p>
+			</div>
+			<img class="shot" src="img/tvos-home.jpg" width="1920" height="1080" loading="lazy"
+				alt="NoriWatch home screen on Apple TV, resuming a partly watched film with more titles below">
+		</section>
+
+		<section class="features">
+			<h2>What's in it</h2>
+			<div class="grid">
+				<div>
+					<h3>Plays from SMB</h3>
+					<p>Connects to the shares on your NAS, Mac, PC, or Linux box. Add a share
+					once and it syncs to your other Apple TVs.</p>
+				</div>
+				<div>
+					<h3>Resume anywhere</h3>
+					<p>Watch progress syncs through your iCloud account, and through an encrypted
+					file on your own share when you'd rather skip iCloud.</p>
+				</div>
+				<div>
+					<h3>Favorites</h3>
+					<p>Keep the things you're working through in one place instead of digging
+					back into folders.</p>
+				</div>
+				<div>
+					<h3>Remembers your tracks</h3>
+					<p>Subtitle and audio choices stick per video, so a series keeps playing
+					the way you set it up.</p>
+				</div>
+				<div>
+					<h3>Nothing phones home</h3>
+					<p>No accounts, no analytics, no ads, no crash reporting, and no servers we
+					operate. The App Store label reads "Data Not Collected."</p>
+				</div>
+				<div>
+					<h3>Passwords stay put</h3>
+					<p>Share passwords live in your device's Keychain only, never synced to
+					iCloud and never written to your NAS.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="support" id="support">
+			<h2>Support</h2>
+			<p>You'll need an Apple TV, and video files on an SMB share it can reach on the
+			local network: a NAS, or any Mac, PC, or Linux machine with file sharing switched
+			on.</p>
+			<p>Questions or bugs? Send the details and we'll help.</p>
+			<a class="btn" href="mailto:support@twinatomshq.com?subject=NoriWatch%20support">support@twinatomshq.com</a>
+		</section>
+
+		<footer>
+			<span>&copy; Twin Atoms</span>
+			<nav class="footer-nav">
+				<a href="/noriwatch/privacy/">Privacy Policy</a>
+				<a href="mailto:support@twinatomshq.com">Contact</a>
+				<a href="/">twinatomshq.com</a>
+			</nav>
+		</footer>
+
+	</div>
+</body>
+</html>
